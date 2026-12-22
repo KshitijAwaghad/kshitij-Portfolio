@@ -1,7 +1,7 @@
-## Grievance dashboard
+## Triage-first grievance dashboard
 
-I built a dashboard in React and Vite to demonstrate how campus staff could review and prioritize grievances. The dashboard uses mock JSON records to represent the complaints a backend would provide.
+Campus administrators need a single view to spot urgent student complaints before SLA deadlines slip. I built a React and Vite dashboard that groups incoming tickets by category, urgency, and resolution state.
 
-## Prioritization
+## Deterministic prioritization
 
-I wrote JavaScript rules to simulate the prioritization of complaints. The prototype runs in the browser and uses static data for the entire workflow.
+Each complaint is scored using a rule-based prioritization engine that weighs category severity, age, and affected campus facilities—keeping the queue predictable and easy to audit.

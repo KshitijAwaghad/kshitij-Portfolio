@@ -1,0 +1,20 @@
+A `48rem` bordered frame with overhanging `1px` rules gives a portfolio immediate structural rhythm—without relying on heavy drop shadows or cluttered cards.
+
+## Why overhanging rules work
+
+Standard `border-b` dividers stop at the container edge. Extending `.section-rule::after` past the vertical frame via `inset-inline: calc(-1 * var(--rule-overhang))` creates architectural intersections where horizontal and vertical hairlines meet.
+
+```css
+.section-rule::after {
+  position: absolute;
+  inset-inline: calc(-1 * var(--rule-overhang));
+  inset-block-end: 0;
+  block-size: 1px;
+  background: var(--border);
+  content: "";
+}
+```
+
+## Keeping hairlines airy
+
+Using `#e4e4e7` in light mode and `#27272a` in dark mode keeps `1px` borders crisp without overpowering typography or interactive controls.

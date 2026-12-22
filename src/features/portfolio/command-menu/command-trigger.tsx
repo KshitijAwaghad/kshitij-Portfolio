@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { playTick } from "@/features/portfolio/lib/sound";
 
 import type { CommandMenuProps } from "./command-menu";
 
@@ -15,6 +16,7 @@ export function CommandTrigger(props: CommandMenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
 
   function showMenu() {
+    playTick("tick");
     setEnabled(true);
     setOpen(true);
   }
@@ -25,6 +27,7 @@ export function CommandTrigger(props: CommandMenuProps) {
       event.preventDefault();
       if (event.repeat) return;
 
+      playTick("tick");
       setEnabled(true);
       setOpen((current) => !current);
     }
@@ -35,9 +38,20 @@ export function CommandTrigger(props: CommandMenuProps) {
 
   return (
     <>
-      <Button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} aria-label="Search portfolio" aria-keyshortcuts="Meta+K Control+K" variant="outline" className="max-sm:size-9 max-sm:p-0" onClick={showMenu}>
+      <Button
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label="Search portfolio"
+        aria-keyshortcuts="Meta+K Control+K"
+        variant="outline"
+        className="gap-2 max-sm:size-9 max-sm:p-0"
+        onClick={showMenu}
+      >
         <Search aria-hidden="true" className="size-4" />
-        <kbd aria-hidden="true" className="hidden font-mono text-xs sm:block">⌘ / Ctrl K</kbd>
+        <span className="hidden text-xs text-muted-foreground sm:inline">Search</span>
+        <kbd aria-hidden="true" className="hidden border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground sm:inline-block">⌘K</kbd>
       </Button>
       {enabled && (
         <Suspense>

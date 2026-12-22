@@ -9,6 +9,7 @@ import { posts } from "@/features/portfolio/data/posts";
 import { profile } from "@/features/portfolio/data/profile";
 import { sectionLinks } from "@/features/portfolio/lib/navigation";
 
+import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
 
 const primaryLinks = [
@@ -55,6 +56,7 @@ export function Header() {
               <a href={githubUrl} aria-label="GitHub"><Github aria-hidden="true" className="size-4" /></a>
             </Button>
           )}
+          <SoundToggle />
           <ThemeToggle />
         </div>
       </Frame>

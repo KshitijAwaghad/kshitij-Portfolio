@@ -2,13 +2,14 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
-import { ArrowUpRight, Copy, CornerDownLeft, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowUpRight, Copy, CornerDownLeft, Monitor, Moon, Search, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useRef, useState, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { copyEmail, openEmail } from "@/features/portfolio/lib/email-client";
+import { playTick, useSound } from "@/features/portfolio/lib/sound";
 
 type CommandLink = { label: string; href: string };
 export type CommandMenuProps = { sections: readonly CommandLink[]; links: readonly CommandLink[]; email?: string };
@@ -20,10 +21,12 @@ const groupClass = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 
 export default function CommandMenu({ sections, links, email, open, onOpenChange: setOpen, trigger }: DialogProps) {
   const [feedback, setFeedback] = useState("");
   const nextLocation = useRef<string | null>(null);
-  const { setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const { enabled: soundEnabled, toggle: toggleSound } = useSound();
   const reduceMotion = useReducedMotion();
 
   function navigate(href: string) {
+    playTick("tick");
     nextLocation.current = href;
     setOpen(false);
   }
@@ -53,7 +56,9 @@ export default function CommandMenu({ sections, links, email, open, onOpenChange
     setOpen(false);
     try {
       await copyEmail(encoded);
+      playTick("confirm");
       setFeedback("Email copied.");
+      setTimeout(() => setFeedback(""), 2200);
     } catch {
       setFeedback("Could not copy email.");
     }
@@ -108,15 +113,38 @@ export default function CommandMenu({ sections, links, email, open, onOpenChange
                   )}
                 </Command.Group>
               )}
-              <Command.Group heading="Theme" className={groupClass}>
-                <Command.Item className={itemClass} onSelect={() => { setTheme("light"); setOpen(false); }}>
+              <Command.Group heading="Preferences" className={groupClass}>
+                <Command.Item
+                  className={itemClass}
+                  onSelect={() => {
+                    playTick("toggle");
+                    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                    setOpen(false);
+                  }}
+                >
+                  {resolvedTheme === "dark" ? <Sun aria-hidden="true" className="size-4 shrink-0" /> : <Moon aria-hidden="true" className="size-4 shrink-0" />}
+                  Toggle theme ({resolvedTheme === "dark" ? "Light" : "Dark"})
+                </Command.Item>
+                <Command.Item
+                  className={itemClass}
+                  onSelect={() => {
+                    const next = toggleSound();
+                    setFeedback(next ? "Sound effects enabled." : "Sound effects muted.");
+                    setTimeout(() => setFeedback(""), 1800);
+                    setOpen(false);
+                  }}
+                >
+                  {soundEnabled ? <VolumeX aria-hidden="true" className="size-4 shrink-0" /> : <Volume2 aria-hidden="true" className="size-4 shrink-0" />}
+                  {soundEnabled ? "Mute sound effects" : "Unmute sound effects"}
+                </Command.Item>
+                <Command.Item className={itemClass} onSelect={() => { playTick("toggle"); setTheme("light"); setOpen(false); }}>
                   <Sun aria-hidden="true" className="size-4 shrink-0" /> Light theme
                 </Command.Item>
-                <Command.Item className={itemClass} onSelect={() => { setTheme("dark"); setOpen(false); }}>
+                <Command.Item className={itemClass} onSelect={() => { playTick("toggle"); setTheme("dark"); setOpen(false); }}>
                   <Moon aria-hidden="true" className="size-4 shrink-0" /> Dark theme
                 </Command.Item>
-                <Command.Item className={itemClass} onSelect={() => { setTheme("system"); setOpen(false); }}>
-                  <Sun aria-hidden="true" className="size-4 shrink-0" /> System theme
+                <Command.Item className={itemClass} onSelect={() => { playTick("toggle"); setTheme("system"); setOpen(false); }}>
+                  <Monitor aria-hidden="true" className="size-4 shrink-0" /> System theme
                 </Command.Item>
               </Command.Group>
             </Command.List>

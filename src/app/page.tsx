@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Divider } from "@/components/layout/divider";
+import { StaggerItem } from "@/components/layout/stagger";
 import { awards } from "@/features/portfolio/data/awards";
 import { education } from "@/features/portfolio/data/education";
 import { experience } from "@/features/portfolio/data/experience";
@@ -24,16 +25,16 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
-      <Hero />
-      <Overview />
-      {socialLinks.length > 0 && <Socials />}
+      <StaggerItem index={0}><Hero /></StaggerItem>
+      <StaggerItem index={1}><Overview /></StaggerItem>
+      {socialLinks.length > 0 && <StaggerItem index={2}><Socials /></StaggerItem>}
       <Divider />
-      <About />
-      {links.githubUsername && <><Divider /><Contributions /></>}
-      {stack.length > 0 && <><Divider /><Stack /></>}
-      {experience.length > 0 && <><Divider /><Experience /></>}
+      <StaggerItem index={3}><About /></StaggerItem>
+      {links.githubUsername && <><Divider /><StaggerItem index={4}><Contributions /></StaggerItem></>}
+      {stack.length > 0 && <><Divider /><StaggerItem index={5}><Stack /></StaggerItem></>}
+      {experience.length > 0 && <><Divider /><StaggerItem index={6}><Experience /></StaggerItem></>}
       <Divider />
-      <Projects />
+      <StaggerItem index={7}><Projects /></StaggerItem>
       {awards.length > 0 && <><Divider /><Awards /></>}
       {education.length > 0 && <><Divider /><Education /></>}
       <Divider />

@@ -20,15 +20,15 @@
 
 :root {
   --background: #fafafa;
-  --surface: #fff;
+  --surface: #ffffff;
   --foreground: #18181b;
   --muted: #f4f4f5;
   --muted-foreground: #52525b;
   --accent: #e4e4e7;
-  --border: #d4d4d8;
-  --control-border: #a1a1aa;
+  --border: #e4e4e7;
+  --control-border: #d4d4d8;
   --ring: #3f3f46;
-  --stripe: #e4e4e7;
+  --stripe: #ebebee;
   --frame-width: 48rem;
   --frame-gutter: 0.75rem;
   --panel-padding: 1rem;
@@ -43,10 +43,10 @@
   --muted: #18181b;
   --muted-foreground: #a1a1aa;
   --accent: #27272a;
-  --border: #3f3f46;
-  --control-border: #71717a;
+  --border: #27272a;
+  --control-border: #3f3f46;
   --ring: #d4d4d8;
-  --stripe: #27272a;
+  --stripe: #1b1b1e;
 }
 
 @media (width >= 40rem) {

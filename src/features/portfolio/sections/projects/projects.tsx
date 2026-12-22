@@ -22,15 +22,31 @@ function ProjectRows({ items }: { items: readonly Project[] }) {
               <Image {...project.logo} alt="" sizes="20px" className="size-5 object-contain" />
             ) : <FolderCode className="size-4" strokeWidth={1.5} />}</IconSquare>}
           >
+            <p className="font-medium text-foreground">{project.hook}</p>
             <dl className="space-y-3">
               <div><dt className="font-medium">Problem</dt><dd className="text-muted-foreground">{project.problem}</dd></div>
-              <div><dt className="font-medium">What I built</dt><dd className="text-muted-foreground">{project.solution}</dd></div>
-              <div><dt className="font-medium">My contribution</dt><dd className="text-muted-foreground">{project.contribution}</dd></div>
+              <div><dt className="font-medium">Architecture</dt><dd className="text-muted-foreground">{project.solution}</dd></div>
+              <div><dt className="font-medium">Contribution</dt><dd className="text-muted-foreground">{project.contribution}</dd></div>
             </dl>
             <Tags items={project.stack} />
             <ProjectLinks project={project} includeWriteup />
             {project.screenshot && (
-              <Image {...project.screenshot} alt={project.screenshot.alt} sizes="(max-width: 768px) 90vw, 720px" className="h-auto w-full border border-border" />
+              <figure className="overflow-hidden border border-border bg-background">
+                <div className="flex items-center gap-1.5 border-b border-border bg-muted/60 px-3 py-2" aria-hidden="true">
+                  <span className="size-2 rounded-full bg-border" />
+                  <span className="size-2 rounded-full bg-border" />
+                  <span className="size-2 rounded-full bg-border" />
+                  <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">
+                    {project.live ? project.live.replace(/^https?:\/\//, "") : `${project.slug}.app`}
+                  </span>
+                </div>
+                <Image
+                  {...project.screenshot}
+                  alt={project.screenshot.alt}
+                  sizes="(max-width: 768px) 90vw, 720px"
+                  className="h-auto w-full object-cover"
+                />
+              </figure>
             )}
           </CollapsibleRow>
         </li>
