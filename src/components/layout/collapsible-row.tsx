@@ -31,7 +31,7 @@ export function CollapsibleRow({ title, meta, icon, defaultOpen = false, childre
         aria-expanded={open}
         aria-controls={panelId}
         onClick={handleToggle}
-        className="panel-padding flex min-h-16 w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-muted/80 focus-visible:-outline-offset-2"
+        className="group/tile panel-padding flex min-h-16 w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-muted/35 focus-visible:-outline-offset-2"
       >
         {icon}
         <span className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">

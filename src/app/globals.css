@@ -19,16 +19,17 @@
 }
 
 :root {
-  --background: #fafafa;
+  --background: #ffffff;
   --surface: #ffffff;
-  --foreground: #18181b;
+  --foreground: #09090b;
   --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #e4e4e7;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
   --border: #e4e4e7;
   --control-border: #d4d4d8;
-  --ring: #3f3f46;
-  --stripe: #ebebee;
+  --ring: #18181b;
+  --stripe: #ececef;
+  --verified: #009cf5;
   --frame-width: 48rem;
   --frame-gutter: 0.75rem;
   --panel-padding: 1rem;
@@ -38,15 +39,16 @@
 
 .dark {
   --background: #09090b;
-  --surface: #101012;
+  --surface: #09090b;
   --foreground: #fafafa;
   --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --border: #27272a;
-  --control-border: #3f3f46;
-  --ring: #d4d4d8;
-  --stripe: #1b1b1e;
+  --muted-foreground: #9f9fa9;
+  --accent: #1c1c1f;
+  --border: #1c1c1f;
+  --control-border: #27272a;
+  --ring: #52525b;
+  --stripe: #18181b;
+  --verified: #009cf5;
 }
 
 @media (width >= 40rem) {
@@ -137,6 +139,42 @@
   @media (prefers-reduced-motion: no-preference) {
     .role-primary:has(+ .role-alternate) { animation: role-primary 4.8s both; }
     .role-alternate { animation: role-alternate 4.8s both; }
+
+    .group\/tile:hover .icon-pin {
+      animation: pin-drop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-flap {
+      transform-box: fill-box;
+      transform-origin: center top;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .group\/tile:hover .envelope-flap {
+      transform: scaleY(-0.85);
+    }
+
+    .group\/tile:hover .icon-laptop {
+      transform: translateY(-1.5px) rotate(-4deg);
+    }
+
+    .group\/tile:hover .icon-clock {
+      transform: rotate(24deg);
+    }
+
+    .group\/tile:hover .icon-briefcase {
+      animation: gentle-sway 0.45s ease-in-out;
+    }
+
+    .group\/tile:hover .icon-page {
+      transform: translateY(-2px);
+    }
+
+    .icon-laptop,
+    .icon-clock,
+    .icon-page {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
   }
 
   .article-prose {
@@ -189,4 +227,18 @@
 @keyframes role-alternate {
   0%, 48%, 93%, 100% { opacity: 0; }
   51%, 90% { opacity: 1; }
+}
+
+@keyframes pin-drop {
+  0% { transform: translateY(-4px); }
+  55% { transform: translateY(1px); }
+  80% { transform: translateY(-1.5px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes gentle-sway {
+  0% { transform: rotate(0deg); }
+  30% { transform: rotate(-7deg); }
+  65% { transform: rotate(5deg); }
+  100% { transform: rotate(0deg); }
 }

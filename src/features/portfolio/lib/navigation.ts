@@ -2,7 +2,6 @@ import { awards } from "../data/awards";
 import { education } from "../data/education";
 import { experience } from "../data/experience";
 import { links, socialLinks } from "../data/links";
-import { posts } from "../data/posts";
 import { stack } from "../data/stack";
 
 export const sectionLinks = [
@@ -16,5 +15,4 @@ export const sectionLinks = [
   ...(awards.length ? [{ label: "Hackathons and awards", href: "/#awards" }] : []),
   ...(education.length ? [{ label: "Education", href: "/#education" }] : []),
   { label: "Contact", href: "/#contact" },
-  ...(posts.length ? [{ label: "Blog", href: "/blog" }] : []),
 ];

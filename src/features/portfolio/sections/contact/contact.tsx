@@ -22,7 +22,7 @@ export function Contact() {
           )}
           {links.resume && (
             <Button asChild variant="outline">
-              <a href={links.resume}><FileText aria-hidden="true" className="size-4" /> Résumé</a>
+              <a href={links.resume}><FileText aria-hidden="true" className="size-4" /> Resume</a>
             </Button>
           )}
           <VCardButton card={{

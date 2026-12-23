@@ -6,7 +6,7 @@ type PortfolioLinks = {
   x?: `https://${string}`;
   email?: string;
   booking?: `https://${string}`;
-  resume?: `/${string}.pdf` | `https://${string}`;
+  resume?: `/${string}` | `https://${string}`;
   website?: `https://${string}`;
 };
 
@@ -14,6 +14,7 @@ export const links: PortfolioLinks = {
   githubUsername: "KshitijAwaghad",
   linkedin: "https://www.linkedin.com/in/kshitijawaghad",
   email: "kshitijawaghad255@gmail.com",
+  resume: "/resume",
 };
 
 export const githubUrl = links.githubUsername && `https://github.com/${encodeURIComponent(links.githubUsername)}`;

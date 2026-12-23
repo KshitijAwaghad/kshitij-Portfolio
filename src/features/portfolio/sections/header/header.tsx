@@ -1,11 +1,10 @@
-import { Github } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Frame } from "@/components/layout/frame";
 import { Button } from "@/components/ui/button";
 import { CommandTrigger } from "@/features/portfolio/command-menu/command-trigger";
 import { encodedEmail, githubUrl, links, socialLinks } from "@/features/portfolio/data/links";
-import { posts } from "@/features/portfolio/data/posts";
 import { profile } from "@/features/portfolio/data/profile";
 import { sectionLinks } from "@/features/portfolio/lib/navigation";
 
@@ -16,14 +15,13 @@ const primaryLinks = [
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Contact", href: "/#contact" },
-  ...(posts.length ? [{ label: "Blog", href: "/blog" }] : []),
 ];
 
 const commandLinks = [
   ...socialLinks.map(({ name, href }) => ({ label: name, href })),
   ...(links.website ? [{ label: "Website", href: links.website }] : []),
   ...(links.booking ? [{ label: "Book a call", href: links.booking }] : []),
-  ...(links.resume ? [{ label: "Résumé", href: links.resume }] : []),
+  ...(links.resume ? [{ label: "Resume", href: links.resume }] : []),
   { label: "llms.txt", href: "/llms.txt" },
 ];
 
@@ -43,7 +41,7 @@ export function Header() {
             <Link
               key={href}
               href={href}
-              className={`flex min-h-9 items-center px-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:px-2 sm:text-sm ${href === "/blog" ? "max-sm:hidden" : ""}`}
+              className="flex min-h-9 items-center px-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:px-2 sm:text-sm"
             >
               {label}
             </Link>
@@ -52,8 +50,11 @@ export function Header() {
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <CommandTrigger sections={sectionLinks} links={commandLinks} email={encodedEmail} />
           {githubUrl && (
-            <Button asChild variant="outline" size="icon" className="max-[359px]:hidden">
-              <a href={githubUrl} aria-label="GitHub"><Github aria-hidden="true" className="size-4" /></a>
+            <Button asChild variant="outline" size="icon" className="group/gh max-[359px]:hidden">
+              <a href={githubUrl} aria-label="GitHub">
+                <Image src="/socials/github-light.svg" alt="" width={16} height={16} className="size-4 object-contain transition-transform duration-200 group-hover/gh:scale-110 motion-reduce:group-hover/gh:scale-100 dark:hidden" />
+                <Image src="/socials/github-dark.svg" alt="" width={16} height={16} className="hidden size-4 object-contain transition-transform duration-200 group-hover/gh:scale-110 motion-reduce:group-hover/gh:scale-100 dark:block" />
+              </a>
             </Button>
           )}
           <SoundToggle />
