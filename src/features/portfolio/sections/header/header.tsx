@@ -8,6 +8,7 @@ import { encodedEmail, githubUrl, links, socialLinks } from "@/features/portfoli
 import { profile } from "@/features/portfolio/data/profile";
 import { sectionLinks } from "@/features/portfolio/lib/navigation";
 
+import { NavLinks } from "./nav-links";
 import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -36,17 +37,7 @@ export function Header() {
         >
           {profile.monogram}
         </Link>
-        <nav aria-label="Sections" className="flex min-w-0 items-center sm:gap-2">
-          {primaryLinks.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex min-h-9 items-center px-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:px-2 sm:text-sm"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <NavLinks links={primaryLinks} />
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <CommandTrigger sections={sectionLinks} links={commandLinks} email={encodedEmail} />
           {githubUrl && (

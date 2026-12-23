@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 
 import { playTick } from "@/features/portfolio/lib/sound";
+import { SPRING } from "@/lib/motion";
 
 export function CollapsibleRow({ title, meta, icon, defaultOpen = false, children }: {
   title: string;
@@ -31,7 +32,7 @@ export function CollapsibleRow({ title, meta, icon, defaultOpen = false, childre
         aria-expanded={open}
         aria-controls={panelId}
         onClick={handleToggle}
-        className="group/tile panel-padding flex min-h-16 w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-muted/35 focus-visible:-outline-offset-2"
+        className="group/tile panel-padding flex min-h-16 w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors focus-visible:-outline-offset-2"
       >
         {icon}
         <span className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
@@ -41,7 +42,7 @@ export function CollapsibleRow({ title, meta, icon, defaultOpen = false, childre
         <motion.span
           aria-hidden="true"
           animate={{ rotate: open ? 180 : 0 }}
-          transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 28 }}
+          transition={reduceMotion ? { duration: 0 } : SPRING}
           className="shrink-0 text-muted-foreground"
         >
           <ChevronDown className="size-4" />
@@ -57,7 +58,7 @@ export function CollapsibleRow({ title, meta, icon, defaultOpen = false, childre
             initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 32, opacity: { duration: 0.16 } }}
+            transition={reduceMotion ? { duration: 0 } : { ...SPRING, opacity: { duration: 0.16 } }}
             className="overflow-hidden"
           >
             <div className="panel-padding space-y-4 border-t border-border py-4 text-sm leading-relaxed">

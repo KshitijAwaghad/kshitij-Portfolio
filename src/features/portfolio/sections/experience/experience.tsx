@@ -1,6 +1,7 @@
 import { BriefcaseBusiness } from "lucide-react";
 
 import { CollapsibleRow } from "@/components/layout/collapsible-row";
+import { HoverList, HoverRow } from "@/components/layout/hover-list";
 import { IconSquare } from "@/components/layout/icon-square";
 import { Panel } from "@/components/layout/panel";
 import { Tags } from "@/components/layout/tags";
@@ -10,9 +11,9 @@ import { formatDuration, formatRange } from "@/features/portfolio/lib/dates";
 export function Experience() {
   return (
     <Panel id="experience" title="Experience">
-      <ol className="divide-y divide-border">
+      <HoverList as="ol" className="divide-y divide-border">
         {experience.map(({ id, company, role, dates, results, tags }) => (
-          <li key={id}>
+          <HoverRow key={id} id={id}>
             <CollapsibleRow
               title={`${role} · ${company}`}
               meta={[formatRange(dates), formatDuration(dates)].filter(Boolean).join(" · ")}
@@ -23,9 +24,9 @@ export function Experience() {
               </ul>
               <Tags items={tags} />
             </CollapsibleRow>
-          </li>
+          </HoverRow>
         ))}
-      </ol>
+      </HoverList>
     </Panel>
   );
 }

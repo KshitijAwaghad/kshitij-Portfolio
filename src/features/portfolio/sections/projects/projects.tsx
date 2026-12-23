@@ -2,6 +2,7 @@ import { ChevronDown, FolderCode } from "lucide-react";
 import Image from "next/image";
 
 import { CollapsibleRow } from "@/components/layout/collapsible-row";
+import { HoverList, HoverRow } from "@/components/layout/hover-list";
 import { IconSquare } from "@/components/layout/icon-square";
 import { Panel } from "@/components/layout/panel";
 import { Tags } from "@/components/layout/tags";
@@ -12,9 +13,9 @@ import { ProjectLinks } from "./project-links";
 
 function ProjectRows({ items }: { items: readonly Project[] }) {
   return (
-    <ul className="divide-y divide-border">
+    <HoverList className="divide-y divide-border">
       {items.map((project) => (
-        <li key={project.slug}>
+        <HoverRow key={project.slug} id={project.slug}>
           <CollapsibleRow
             title={project.name}
             meta={formatRange(project.dates)}
@@ -49,9 +50,9 @@ function ProjectRows({ items }: { items: readonly Project[] }) {
               </figure>
             )}
           </CollapsibleRow>
-        </li>
+        </HoverRow>
       ))}
-    </ul>
+    </HoverList>
   );
 }
 

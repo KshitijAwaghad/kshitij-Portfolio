@@ -25,20 +25,22 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
-      <StaggerItem index={0}><Hero /></StaggerItem>
-      <StaggerItem index={1}><Overview /></StaggerItem>
-      {socialLinks.length > 0 && <StaggerItem index={2}><Socials /></StaggerItem>}
+      {/* Above the fold: rendered visible immediately without hiding on load */}
+      <Hero />
+      <Overview />
+      {socialLinks.length > 0 && <Socials />}
       <Divider />
-      <StaggerItem index={3}><About /></StaggerItem>
-      {links.githubUsername && <><Divider /><StaggerItem index={4}><Contributions /></StaggerItem></>}
-      {stack.length > 0 && <><Divider /><StaggerItem index={5}><Stack /></StaggerItem></>}
-      {experience.length > 0 && <><Divider /><StaggerItem index={6}><Experience /></StaggerItem></>}
+      {/* Below the fold: fade in and rise 8px, once only */}
+      <StaggerItem><About /></StaggerItem>
+      {links.githubUsername && <><Divider /><StaggerItem><Contributions /></StaggerItem></>}
+      {stack.length > 0 && <><Divider /><StaggerItem><Stack /></StaggerItem></>}
+      {experience.length > 0 && <><Divider /><StaggerItem><Experience /></StaggerItem></>}
       <Divider />
-      <StaggerItem index={7}><Projects /></StaggerItem>
-      {awards.length > 0 && <><Divider /><Awards /></>}
-      {education.length > 0 && <><Divider /><Education /></>}
+      <StaggerItem><Projects /></StaggerItem>
+      {awards.length > 0 && <><Divider /><StaggerItem><Awards /></StaggerItem></>}
+      {education.length > 0 && <><Divider /><StaggerItem><Education /></StaggerItem></>}
       <Divider />
-      <Contact />
+      <StaggerItem><Contact /></StaggerItem>
     </>
   );
 }
