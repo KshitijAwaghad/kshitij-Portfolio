@@ -2,11 +2,26 @@
 
 import { useEffect, useState } from "react";
 
-export function LocalTime({ zone, label }: { zone: string; label: string }) {
+export function LocalTime({
+  zone,
+  label,
+  hour12 = false,
+  showLabel = true,
+}: {
+  zone: string;
+  label: string;
+  hour12?: boolean;
+  showLabel?: boolean;
+}) {
   const [time, setTime] = useState<string>();
 
   useEffect(() => {
-    const formatter = new Intl.DateTimeFormat("en-IN", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const formatter = new Intl.DateTimeFormat(hour12 ? "en-US" : "en-IN", {
+      timeZone: zone,
+      hour: hour12 ? "numeric" : "2-digit",
+      minute: "2-digit",
+      ...(hour12 ? { hour12: true } : { hourCycle: "h23" }),
+    });
     let timer: number;
     function update() {
       setTime(formatter.format());
@@ -14,7 +29,12 @@ export function LocalTime({ zone, label }: { zone: string; label: string }) {
     }
     update();
     return () => window.clearTimeout(timer);
-  }, [zone]);
+  }, [zone, hour12]);
 
-  return <span className="whitespace-nowrap tabular-nums">{time ?? "––:––"} {label}</span>;
+  return (
+    <span className="whitespace-nowrap tabular-nums">
+      {time ?? "––:––"}
+      {showLabel ? ` ${label}` : null}
+    </span>
+  );
 }

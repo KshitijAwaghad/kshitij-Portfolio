@@ -137,9 +137,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .role-primary:has(+ .role-alternate) { animation: role-primary 4.8s both; }
-    .role-alternate { animation: role-alternate 4.8s both; }
-
     .group\/tile:hover .icon-pin {
       animation: pin-drop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -217,16 +214,6 @@
     padding-inline-start: 1rem;
     color: var(--muted-foreground);
   }
-}
-
-@keyframes role-primary {
-  0%, 45%, 96%, 100% { opacity: 1; }
-  48%, 93% { opacity: 0; }
-}
-
-@keyframes role-alternate {
-  0%, 48%, 93%, 100% { opacity: 0; }
-  51%, 90% { opacity: 1; }
 }
 
 @keyframes pin-drop {

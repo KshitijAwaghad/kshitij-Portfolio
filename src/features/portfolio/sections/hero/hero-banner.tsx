@@ -2,325 +2,39 @@
 
 import { useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-import { JunctionMarkers } from "@/components/layout/junction-markers";
-import { playTick } from "@/features/portfolio/lib/sound";
+const FLAME_HEIGHTS = [7, 11, 16, 23, 18, 25, 14, 17, 8] as const;
+const EMBER_PHASES = Array.from({ length: 14 }, (_, i) => i / 14);
+const SMOKE_PHASES = Array.from({ length: 16 }, (_, i) => i / 16);
 
-type WaveLayer = {
-  yRatio: number;
-  amplitude: number;
-  wavelength: number;
-  speed: number;
-  secondaryAmplitude: number;
-  secondaryWavelength: number;
-  secondarySpeed: number;
-  lineWidth: number;
-  alpha: number;
+const DARK_PALETTE = {
+  dotIdle: "#27272a",
+  dotLit: "#0c4a6e",
+  swordBlade: "#9f9fa9",
+  swordPommel: "#38bdf8",
+  flameOuter: "#0369a1",
+  flameMid: "#009cf5",
+  flameCore: "#e0f2fe",
+  logTop: "#52525b",
+  logBase: "#27272a",
+  ember: "#38bdf8",
 };
 
-type Ripple = {
-  x: number;
-  y: number;
-  age: number;
-  duration: number;
-  strength: number;
+const LIGHT_PALETTE = {
+  dotIdle: "#e4e4e7",
+  dotAsh: "#d4d4d8",
+  swordBlade: "#52525b",
+  swordPommel: "#71717a",
+  logTop: "#52525b",
+  logBase: "#27272a",
+  ash: "#a1a1aa",
+  smokeDark: "#71717a",
+  smokeMid: "#a1a1aa",
+  smokeLight: "#d4d4d8",
 };
 
-const WAVES: readonly WaveLayer[] = [
-  // Back wave (slower, higher)
-  {
-    yRatio: 0.62,
-    amplitude: 4.5,
-    wavelength: 150,
-    speed: 0.75,
-    secondaryAmplitude: 2,
-    secondaryWavelength: 78,
-    secondarySpeed: -0.45,
-    lineWidth: 1,
-    alpha: 0.28,
-  },
-  // Middle wave (supports the sailboat)
-  {
-    yRatio: 0.72,
-    amplitude: 6,
-    wavelength: 185,
-    speed: 1.15,
-    secondaryAmplitude: 2.5,
-    secondaryWavelength: 92,
-    secondarySpeed: 0.6,
-    lineWidth: 1.25,
-    alpha: 0.55,
-  },
-  // Front wave (faster, lower, crispest)
-  {
-    yRatio: 0.83,
-    amplitude: 7.5,
-    wavelength: 210,
-    speed: 1.65,
-    secondaryAmplitude: 3,
-    secondaryWavelength: 105,
-    secondarySpeed: -0.8,
-    lineWidth: 1.35,
-    alpha: 0.85,
-  },
-];
-
-const STARS: readonly { x: number; y: number; r: number }[] = [
-  { x: 0.12, y: 0.2, r: 1 },
-  { x: 0.23, y: 0.14, r: 1.2 },
-  { x: 0.34, y: 0.28, r: 0.9 },
-  { x: 0.47, y: 0.16, r: 1.1 },
-  { x: 0.58, y: 0.25, r: 0.8 },
-  { x: 0.69, y: 0.18, r: 1.2 },
-  { x: 0.76, y: 0.32, r: 0.9 },
-  { x: 0.91, y: 0.29, r: 1 },
-];
-
-function sampleWaveY(wave: WaveLayer, x: number, height: number, time: number, windMag: number): number {
-  const baseY = height * wave.yRatio;
-  const k1 = (Math.PI * 2) / wave.wavelength;
-  const k2 = (Math.PI * 2) / wave.secondaryWavelength;
-  const ampScale = 1 + windMag * 0.75;
-  return (
-    baseY +
-    wave.amplitude * ampScale * Math.sin(k1 * x - wave.speed * time) +
-    wave.secondaryAmplitude * ampScale * Math.sin(k2 * x - wave.secondarySpeed * time)
-  );
-}
-
-function sampleWaveSlope(wave: WaveLayer, x: number, time: number, windMag: number): number {
-  const k1 = (Math.PI * 2) / wave.wavelength;
-  const k2 = (Math.PI * 2) / wave.secondaryWavelength;
-  const ampScale = 1 + windMag * 0.75;
-  return (
-    wave.amplitude * ampScale * k1 * Math.cos(k1 * x - wave.speed * time) +
-    wave.secondaryAmplitude * ampScale * k2 * Math.cos(k2 * x - wave.secondarySpeed * time)
-  );
-}
-
-function drawSky(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  isDark: boolean,
-  fg: string,
-  muted: string,
-) {
-  const celestialX = width * 0.84;
-  const celestialY = height * 0.26;
-
-  if (isDark) {
-    ctx.save();
-    ctx.fillStyle = muted;
-    for (const star of STARS) {
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.arc(width * star.x, height * star.y, star.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.globalAlpha = 0.75;
-    ctx.strokeStyle = fg;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(celestialX, celestialY, 11, -Math.PI * 0.35, Math.PI * 0.65, false);
-    ctx.arc(celestialX + 4.5, celestialY - 2.5, 9, Math.PI * 0.55, -Math.PI * 0.45, true);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-  } else {
-    ctx.save();
-    ctx.strokeStyle = fg;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(celestialX, celestialY, 9.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    for (let i = 0; i < 8; i++) {
-      const angle = (i * Math.PI) / 4;
-      ctx.beginPath();
-      ctx.moveTo(celestialX + Math.cos(angle) * 13.5, celestialY + Math.sin(angle) * 13.5);
-      ctx.lineTo(celestialX + Math.cos(angle) * 17, celestialY + Math.sin(angle) * 17);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-}
-
-function drawLighthouse(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  time: number,
-  isDark: boolean,
-  reduceMotion: boolean | null,
-  fg: string,
-  surface: string,
-) {
-  const baseX = Math.max(44, Math.min(82, width * 0.12));
-  const baseY = height * 0.7;
-
-  ctx.save();
-  ctx.strokeStyle = fg;
-  ctx.fillStyle = surface;
-  ctx.lineWidth = 1.25;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  ctx.beginPath();
-  ctx.moveTo(baseX - 24, baseY + 10);
-  ctx.lineTo(baseX - 16, baseY - 2);
-  ctx.lineTo(baseX - 4, baseY - 4);
-  ctx.lineTo(baseX + 12, baseY - 1);
-  ctx.lineTo(baseX + 24, baseY + 10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  const towerBottomY = baseY - 3;
-  const towerTopY = baseY - 50;
-  ctx.beginPath();
-  ctx.moveTo(baseX - 8, towerBottomY);
-  ctx.lineTo(baseX - 5, towerTopY);
-  ctx.lineTo(baseX + 5, towerTopY);
-  ctx.lineTo(baseX + 8, towerBottomY);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(baseX - 6.6, baseY - 24);
-  ctx.lineTo(baseX + 6.6, baseY - 24);
-  ctx.moveTo(baseX - 5.9, baseY - 34);
-  ctx.lineTo(baseX + 5.9, baseY - 34);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(baseX - 7.5, towerTopY);
-  ctx.lineTo(baseX + 7.5, towerTopY);
-  ctx.stroke();
-
-  const lanternTopY = towerTopY - 9;
-  ctx.beginPath();
-  ctx.rect(baseX - 4, lanternTopY, 8, 9);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(baseX - 5.5, lanternTopY);
-  ctx.lineTo(baseX, lanternTopY - 6);
-  ctx.lineTo(baseX + 5.5, lanternTopY);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  if (isDark) {
-    const lanternCenterY = lanternTopY + 4.5;
-    const sweep = reduceMotion ? 0.15 : Math.sin(time * 0.7) * 0.28 + 0.12;
-    const beamLength = Math.min(width * 0.34, 220);
-
-    ctx.save();
-    const grad = ctx.createLinearGradient(baseX, lanternCenterY, baseX + beamLength, lanternCenterY);
-    grad.addColorStop(0, fg);
-    grad.addColorStop(1, "transparent");
-    ctx.fillStyle = grad;
-    ctx.globalAlpha = 0.12;
-
-    ctx.translate(baseX, lanternCenterY);
-    ctx.rotate(sweep);
-    ctx.beginPath();
-    ctx.moveTo(0, -2);
-    ctx.lineTo(beamLength, -24);
-    ctx.lineTo(beamLength, 24);
-    ctx.lineTo(0, 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawSailboat(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  tilt: number,
-  wind: number,
-  fg: string,
-  surface: string,
-) {
-  const windMag = Math.min(1, Math.abs(wind));
-  const sailBillow = wind * 7;
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-
-  ctx.strokeStyle = fg;
-  ctx.fillStyle = surface;
-  ctx.lineWidth = 1.3;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // Hull
-  ctx.beginPath();
-  ctx.moveTo(-17, -2);
-  ctx.lineTo(17, -2);
-  ctx.lineTo(12, 5);
-  ctx.lineTo(-12, 5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Mast
-  ctx.beginPath();
-  ctx.moveTo(-1, -2);
-  ctx.lineTo(-1, -34);
-  ctx.stroke();
-
-  // Mainsail (fills outward with wind)
-  ctx.beginPath();
-  ctx.moveTo(-1, -32);
-  ctx.quadraticCurveTo(-11 + sailBillow * 0.65 - windMag * 2, -18, -12, -6);
-  ctx.lineTo(-1, -6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Jib (fills outward with wind)
-  ctx.beginPath();
-  ctx.moveTo(-1, -30);
-  ctx.quadraticCurveTo(9 + sailBillow * 0.85 + windMag * 2, -18, 12, -6);
-  ctx.lineTo(-1, -6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawRipples(ctx: CanvasRenderingContext2D, ripples: readonly Ripple[], fg: string) {
-  for (const ripple of ripples) {
-    const progress = ripple.age / ripple.duration;
-    const radiusX = 8 + progress * 44;
-    const radiusY = 2.5 + progress * 11;
-    const alpha = (1 - progress) * 0.45;
-
-    ctx.save();
-    ctx.strokeStyle = fg;
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(ripple.x, ripple.y, radiusX, radiusY, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-}
-
-export function HeroBanner() {
+export function HeroBanner({ children }: { children?: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
@@ -339,32 +53,9 @@ export function HeroBanner() {
     let dpr = 1;
     let rafId: number | null = null;
     let lastTimestamp: number | null = null;
-    let elapsedTime = 0;
+    let elapsedSeconds = 0;
     let isInView = true;
     let isTabVisible = document.visibilityState === "visible";
-
-    // Boat & wind state
-    let wind = 0; // -1..1 directional wind
-    let boatDrift = 0; // horizontal offset from center
-    let boatY: number | null = null;
-    let boatTilt = 0;
-    let lastPointerX: number | null = null;
-
-    // Ripple rock state
-    const ripples: Ripple[] = [];
-    let rockTiltVelocity = 0;
-    let rockTilt = 0;
-    let rockBobVelocity = 0;
-    let rockBob = 0;
-
-    function getThemeColors() {
-      const styles = getComputedStyle(document.documentElement);
-      const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
-      const fg = styles.getPropertyValue("--foreground").trim() || "#18181b";
-      const muted = styles.getPropertyValue("--muted-foreground").trim() || "#71717a";
-      const isDark = resolvedTheme === "dark" || document.documentElement.classList.contains("dark");
-      return { surface, fg, muted, isDark };
-    }
 
     function syncSize() {
       if (!container || !canvas || !ctx) return;
@@ -375,102 +66,121 @@ export function HeroBanner() {
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
     }
 
-    function renderFrame(dt: number) {
+    function rectFill(x: number, y: number, w: number, h: number, color: string) {
+      ctx!.fillStyle = color;
+      ctx!.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawFrame() {
       if (!ctx || width <= 0 || height <= 0) return;
 
-      const { surface, fg, muted, isDark } = getThemeColors();
+      const isDark = resolvedTheme === "dark" || document.documentElement.classList.contains("dark");
+      const s = elapsedSeconds;
+      const flick = reduceMotion ? 1 : 1 + Math.sin(s * 7) * 0.08 + Math.sin(s * 13) * 0.05;
+
+      // Pixel scale fits neatly across the merged top + middle row
+      const px = width < 380 ? 2 : 3;
+      const gy = height;
+      const fx = Math.round(width < 380 ? width * 0.8 : Math.min(width - 104, width * 0.78));
+
       ctx.clearRect(0, 0, width, height);
 
-      // Decay wind calmly over ~3.5s
-      if (!reduceMotion && dt > 0) {
-        wind *= Math.exp(-0.55 * dt);
-        if (Math.abs(wind) < 0.005) wind = 0;
+      // Staggered dot field (illuminated in dark mode, quiet ash in light mode)
+      const dotSize = px === 2 ? 2 : 3;
+      const stepX = px === 2 ? 12 : 16;
+      const stepY = px === 2 ? 7 : 9;
+      const topY = Math.max(stepY, Math.round(gy * 0.42));
 
-        // Gentle horizontal drift with wind, easing back toward center when calm
-        const maxDrift = Math.min(72, width * 0.14);
-        boatDrift += wind * 26 * dt;
-        boatDrift *= Math.exp(-0.35 * dt);
-        boatDrift = Math.max(-maxDrift, Math.min(maxDrift, boatDrift));
-
-        // Damped spring for ripple rocking
-        const springK = 28;
-        const damping = 4.2;
-        rockTiltVelocity += (-springK * rockTilt - damping * rockTiltVelocity) * dt;
-        rockTilt += rockTiltVelocity * dt;
-        rockBobVelocity += (-springK * rockBob - damping * rockBobVelocity) * dt;
-        rockBob += rockBobVelocity * dt;
-
-        // Advance ripples
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          ripples[i].age += dt;
-          if (ripples[i].age >= ripples[i].duration) {
-            ripples.splice(i, 1);
+      for (let y = topY, row = 0; y < gy - 2; y += stepY, row++) {
+        for (let x = (row % 2) * (stepX / 2); x < width - 2; x += stepX) {
+          const dist = Math.hypot((x - fx) / 2.2, y - gy);
+          if (isDark) {
+            const litRadius = (width < 380 ? 48 : 70) * flick;
+            rectFill(x, y, dotSize, dotSize, dist < litRadius ? DARK_PALETTE.dotLit : DARK_PALETTE.dotIdle);
+          } else {
+            const ashRadius = width < 380 ? 34 : 48;
+            rectFill(x, y, dotSize, dotSize, dist < ashRadius ? LIGHT_PALETTE.dotAsh : LIGHT_PALETTE.dotIdle);
           }
         }
       }
 
-      const windMag = Math.min(1, Math.abs(wind));
-      const waveTime = elapsedTime * (1 + windMag * 0.35);
+      if (isDark) {
+        // Upright sword planted into the active bonfire
+        rectFill(fx - px * 0.5, gy - 17 * px, px, 15 * px, DARK_PALETTE.swordBlade);
+        rectFill(fx - 2.5 * px, gy - 14 * px, 5 * px, px, DARK_PALETTE.swordBlade);
+        rectFill(fx - px * 0.5, gy - 19 * px, px, 2 * px, DARK_PALETTE.swordPommel);
 
-      drawSky(ctx, width, height, isDark, fg, muted);
+        // Flickering pixel flames
+        FLAME_HEIGHTS.forEach((baseH, i) => {
+          const wave = reduceMotion ? 1 : 1 + 0.22 * Math.sin(s * 9 + i * 2);
+          const hUnits = Math.max(1, Math.round((baseH * wave) / 3));
+          const fh = hUnits * px;
+          const xPos = fx - 4.5 * px + i * px;
+          rectFill(xPos, gy - 2 * px - fh, px, fh, DARK_PALETTE.flameOuter);
+          rectFill(xPos, gy - 2 * px - fh * 0.6, px, fh * 0.6, DARK_PALETTE.flameMid);
+          if (i > 2 && i < 6) {
+            rectFill(xPos, gy - 5 * px, px, 3 * px, DARK_PALETTE.flameCore);
+          }
+        });
 
-      const middleWave = WAVES[1];
-      const baseBoatX = Math.max(width * 0.32, width * 0.48);
-      const boatX = baseBoatX + boatDrift;
-      const targetY = sampleWaveY(middleWave, boatX, height, waveTime, windMag);
-      const slope = sampleWaveSlope(middleWave, boatX, waveTime, windMag);
-      const targetTilt = Math.atan(slope) * 0.9 + wind * 0.08;
+        // Bonfire log base
+        rectFill(fx - 6 * px, gy - 2 * px, 12 * px, px, DARK_PALETTE.logTop);
+        rectFill(fx - 7 * px, gy - px, 14 * px, px, DARK_PALETTE.logBase);
 
-      if (boatY === null || reduceMotion) {
-        boatY = targetY;
-        boatTilt = targetTilt;
+        // Rising pixel embers
+        EMBER_PHASES.forEach((phase, i) => {
+          const k = reduceMotion ? phase : (phase + s * 0.13) % 1;
+          ctx.globalAlpha = (1 - k) * 0.9;
+          const ex = fx + Math.round(Math.sin(k * 6 + i) * (2 + k * 9)) * px;
+          const ey = Math.round(gy - (10 + k * 34) * px);
+          if (ey > 2) {
+            rectFill(ex, ey, px, px, DARK_PALETTE.ember);
+          }
+        });
+        ctx.globalAlpha = 1;
       } else {
-        const ease = 1 - Math.exp(-8 * dt);
-        boatY += (targetY - boatY) * ease;
-        boatTilt += (targetTilt - boatTilt) * ease;
-      }
+        // Light theme: extinguished bonfire with sword in ashes & gentle curling smoke
+        rectFill(fx - px * 0.5, gy - 17 * px, px, 15 * px, LIGHT_PALETTE.swordBlade);
+        rectFill(fx - 2.5 * px, gy - 14 * px, 5 * px, px, LIGHT_PALETTE.swordBlade);
+        rectFill(fx - px * 0.5, gy - 19 * px, px, 2 * px, LIGHT_PALETTE.swordPommel);
 
-      const step = 4;
+        // Small ash mound & charred logs
+        rectFill(fx - 4 * px, gy - 3 * px, 8 * px, px, LIGHT_PALETTE.ash);
+        rectFill(fx - 6 * px, gy - 2 * px, 12 * px, px, LIGHT_PALETTE.logTop);
+        rectFill(fx - 7 * px, gy - px, 14 * px, px, LIGHT_PALETTE.logBase);
+        rectFill(fx - 2 * px, gy - 3 * px, px, px, LIGHT_PALETTE.logTop);
+        rectFill(fx + 2 * px, gy - 3 * px, px, px, LIGHT_PALETTE.logTop);
 
-      // Draw back wave, lighthouse, middle wave, boat, ripples, then front wave
-      for (let layerIndex = 0; layerIndex < WAVES.length; layerIndex++) {
-        if (layerIndex === 1) {
-          drawLighthouse(ctx, width, height, elapsedTime, isDark, reduceMotion, fg, surface);
-        }
-        if (layerIndex === 2) {
-          drawRipples(ctx, ripples, fg);
-          drawSailboat(ctx, boatX, boatY + rockBob, boatTilt + rockTilt, wind, fg, surface);
-        }
+        // Rising curling pixel smoke puffs (expanding & fading softly)
+        SMOKE_PHASES.forEach((phase, i) => {
+          const k = reduceMotion ? phase : (phase + s * 0.085) % 1;
+          const sway = Math.sin(k * 5 + i * 0.8) * (1.2 + k * 4.5);
+          const puffX = fx + Math.round(sway + k * 2.5) * px;
+          const puffY = Math.round(gy - (4 + k * 34) * px);
+          if (puffY < 0) return;
 
-        const wave = WAVES[layerIndex];
-        ctx.save();
-        ctx.strokeStyle = fg;
-        ctx.globalAlpha = wave.alpha;
-        ctx.lineWidth = wave.lineWidth;
-        ctx.beginPath();
-
-        for (let x = 0; x <= width + step; x += step) {
-          const y = sampleWaveY(wave, x, height, waveTime, windMag);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-        ctx.restore();
+          const sizeUnits = k < 0.25 ? 1 : k < 0.65 ? 2 : 3;
+          const color =
+            k < 0.25 ? LIGHT_PALETTE.smokeDark : k < 0.6 ? LIGHT_PALETTE.smokeMid : LIGHT_PALETTE.smokeLight;
+          ctx.globalAlpha = Math.max(0, (1 - k) * (k < 0.12 ? k / 0.12 : 1) * 0.72);
+          rectFill(puffX - (sizeUnits * px) / 2, puffY, sizeUnits * px, px, color);
+          if (sizeUnits >= 2) {
+            rectFill(puffX - px * 0.5, puffY - px, Math.min(2, sizeUnits) * px, px, color);
+          }
+        });
+        ctx.globalAlpha = 1;
       }
     }
 
     function tick(timestamp: number) {
-      if (lastTimestamp === null) {
-        lastTimestamp = timestamp;
-      }
-      const rawDt = (timestamp - lastTimestamp) / 1000;
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = Math.min(Math.max((timestamp - lastTimestamp) / 1000, 0), 0.05);
       lastTimestamp = timestamp;
-      const dt = Math.min(Math.max(rawDt, 0), 0.05);
-
-      elapsedTime += dt;
-      renderFrame(dt);
+      elapsedSeconds += dt;
+      drawFrame();
 
       if (isInView && isTabVisible && !reduceMotion) {
         rafId = window.requestAnimationFrame(tick);
@@ -481,7 +191,7 @@ export function HeroBanner() {
 
     function startLoop() {
       if (reduceMotion) {
-        renderFrame(0);
+        drawFrame();
         return;
       }
       if (rafId === null && isInView && isTabVisible) {
@@ -498,63 +208,12 @@ export function HeroBanner() {
       lastTimestamp = null;
     }
 
-    function handlePointerMove(event: PointerEvent) {
-      if (reduceMotion || event.pointerType === "touch") return;
-      const rect = canvas!.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      if (lastPointerX !== null) {
-        const dx = x - lastPointerX;
-        wind = Math.max(-1, Math.min(1, wind + dx * 0.001));
-      }
-      lastPointerX = x;
-    }
-
-    function handlePointerLeave() {
-      lastPointerX = null;
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (reduceMotion) return;
-      const rect = canvas!.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = Math.max(height * 0.58, event.clientY - rect.top);
-
-      ripples.push({ x, y, age: 0, duration: 1.1, strength: 1 });
-      if (ripples.length > 6) ripples.shift();
-
-      const baseBoatX = Math.max(width * 0.32, width * 0.48) + boatDrift;
-      const dist = Math.abs(x - baseBoatX);
-      const proximity = Math.max(0.25, 1 - dist / Math.max(180, width * 0.5));
-      const direction = x >= baseBoatX ? -1 : 1;
-
-      rockTiltVelocity += direction * 2.1 * proximity;
-      rockBobVelocity += 16 * proximity;
-      playTick("tick");
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (reduceMotion) return;
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        wind = Math.min(1, wind + 0.35);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        wind = Math.max(-1, wind - 0.35);
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        wind = wind >= 0 ? Math.min(1, wind + 0.3) : Math.max(-1, wind - 0.3);
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        wind *= 0.4;
-      }
-    }
-
     syncSize();
-    renderFrame(0);
+    drawFrame();
 
     const resizeObserver = new ResizeObserver(() => {
       syncSize();
-      renderFrame(0);
+      drawFrame();
     });
     resizeObserver.observe(container);
 
@@ -575,10 +234,6 @@ export function HeroBanner() {
     }
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    canvas.addEventListener("pointermove", handlePointerMove);
-    canvas.addEventListener("pointerleave", handlePointerLeave);
-    canvas.addEventListener("pointerdown", handlePointerDown);
-    canvas.addEventListener("keydown", handleKeyDown);
     startLoop();
 
     return () => {
@@ -586,26 +241,22 @@ export function HeroBanner() {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      canvas.removeEventListener("pointermove", handlePointerMove);
-      canvas.removeEventListener("pointerleave", handlePointerLeave);
-      canvas.removeEventListener("pointerdown", handlePointerDown);
-      canvas.removeEventListener("keydown", handleKeyDown);
     };
   }, [resolvedTheme, reduceMotion]);
 
   return (
     <div
       ref={containerRef}
-      className="section-rule relative h-[160px] w-full overflow-hidden bg-(--surface) sm:h-[220px]"
+      className="relative flex min-h-[108px] w-full flex-1 flex-col justify-end overflow-hidden border-b border-border bg-(--surface)"
     >
-      <JunctionMarkers position="both" />
       <canvas
         ref={canvasRef}
-        tabIndex={0}
-        role="img"
-        aria-label="Interactive sailboat on open sea. Move pointer or use arrow keys to control wind, or click to create ripples."
-        className="block size-full cursor-crosshair touch-pan-y focus-visible:-outline-offset-2"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full"
       />
+      <div className="relative z-10 px-3 pb-2.5 sm:px-4 sm:pb-3">
+        {children}
+      </div>
     </div>
   );
 }

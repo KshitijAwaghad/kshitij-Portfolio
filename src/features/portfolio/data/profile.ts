@@ -31,7 +31,7 @@ export const profile: Profile = {
   contactMessage: "I’m looking for internships and freelance work.",
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
-  taglines: ["Full-Stack Developer", "Open to internships and freelance work"],
+  taglines: ["Full Stack Developer", "Internship or Freelance", "Relocate or Remote"],
   avatar: {
     src: "/avatar.png",
     width: 192,
