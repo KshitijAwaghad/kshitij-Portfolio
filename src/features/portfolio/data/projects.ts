@@ -20,7 +20,7 @@ export const projects: readonly Project[] = [
   {
     slug: "smart-campus-grievance-management",
     name: "Smart Campus Grievance Management System",
-    dates: { start: "2025-01" },
+    dates: { start: "2025-01", end: "2025-03" },
     hook: "Triage student complaints faster with rule-based severity scoring and SLA tracking.",
     problem: "Campus administrators lose track of urgent student issues when requests arrive across scattered emails and forms.",
     solution: "A React and Vite triage dashboard that categorizes incoming grievances, surfaces high-urgency tickets first, and tracks resolution status.",
@@ -50,7 +50,7 @@ export const projects: readonly Project[] = [
     solution: "A responsive React storefront with instant multi-facet filtering, size-variant selection, and a persistent slide-over cart.",
     contribution: "Architected the reusable product card, filter sidebar, and cart state primitives using React and Tailwind CSS.",
     stack: ["React", "Tailwind CSS", "JavaScript"],
-    repo: "https://github.com/KshitijAwaghad/sai-shoes",
+    repo: "https://github.com/KshitijAwaghad/Sai-Shoes",
     logo: {
       src: "/projects/sai-shoes-logo.svg",
       width: 40,
@@ -74,8 +74,8 @@ export const projects: readonly Project[] = [
     solution: "A Server-Component-first Next.js 16 + Tailwind v4 portfolio with overhanging section rules, ⌘K command menu, and reduced-motion-aware spring physics.",
     contribution: "Designed the layout system, built the interactive hero, custom contribution graph tooltips, and Web Audio micro-sound engine.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Motion", "MDX"],
-    live: "https://kshitijawaghad.vercel.app",
-    repo: "https://github.com/KshitijAwaghad/kshitij",
+    live: "https://k5hitij.vercel.app",
+    repo: "https://github.com/KshitijAwaghad/k5hitij-Portfolio",
     logo: {
       src: "/projects/portfolio-logo.svg",
       width: 40,
