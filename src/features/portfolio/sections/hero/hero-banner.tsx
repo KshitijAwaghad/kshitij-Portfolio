@@ -247,7 +247,7 @@ export function HeroBanner({ children }: { children?: ReactNode }) {
   return (
     <div
       ref={containerRef}
-      className="relative flex min-h-[108px] w-full flex-1 flex-col justify-end overflow-hidden border-b border-border bg-(--surface)"
+      className="relative flex min-h-[96px] w-full flex-1 flex-col justify-end overflow-hidden border-b border-border bg-(--surface) sm:min-h-0"
     >
       <canvas
         ref={canvasRef}

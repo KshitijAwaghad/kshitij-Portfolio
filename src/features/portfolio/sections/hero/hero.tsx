@@ -12,14 +12,14 @@ export function Hero() {
     <section className="section-rule relative" aria-labelledby="profile-heading">
       <JunctionMarkers position="both" />
       <div className="relative flex items-stretch">
-        {/* Left column: circular avatar touching all 4 box edges on desktop */}
-        <div className="relative flex w-[96px] shrink-0 items-center justify-center border-r border-border bg-(--surface) sm:size-[180px]">
-          <div className="relative size-[96px] overflow-hidden rounded-full border border-control-border bg-[#09090b] sm:size-full">
+        {/* Left column: circular avatar matching theme surface & aligned to row height */}
+        <div className="relative flex w-[112px] shrink-0 items-center justify-center border-r border-border bg-(--surface) sm:size-[162px]">
+          <div className="relative z-10 size-[112px] overflow-hidden rounded-full border border-control-border bg-(--surface) sm:size-full">
             {profile.avatar ? (
               <Image
                 {...profile.avatar}
                 alt={profile.avatar.alt}
-                sizes="(min-width: 640px) 180px, 96px"
+                sizes="(min-width: 640px) 162px, 112px"
                 className="size-full object-cover"
                 priority
               />
@@ -53,7 +53,7 @@ export function Hero() {
         </div>
 
         {/* Right column: banner spanning top + middle rows with Kshitij + badge, then cycling titles */}
-        <div className="flex min-w-0 flex-1 flex-col sm:h-[180px]">
+        <div className="flex min-w-0 flex-1 flex-col sm:h-[162px]">
           <HeroBanner>
             <div className="inline-flex items-center gap-2 bg-(--surface)/80 pr-2 sm:gap-2.5">
               <h1 id="profile-heading" className="truncate text-[clamp(1.5rem,4.8vw,2.25rem)] leading-tight font-medium tracking-[-0.03em] text-foreground">
