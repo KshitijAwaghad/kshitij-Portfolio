@@ -21,7 +21,7 @@ type Profile = {
 
 export const profile: Profile = {
   name: "Kshitij Awaghad",
-  givenName: "Kshitij",
+  givenName: "Kshitij Awaghad",
   familyName: "Awaghad",
   monogram: "KA",
   role: "Full-Stack Developer",
@@ -31,7 +31,7 @@ export const profile: Profile = {
   contactMessage: "I’m looking for internships and freelance work.",
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
-  taglines: ["Full Stack Developer", "Internship or Freelance", "Relocate or Remote"],
+  taglines: ["Full Stack Developer", "Building clean web experiences", "Turning ideas into products"],
   avatar: {
     src: "/avatar.png",
     width: 192,
@@ -39,7 +39,9 @@ export const profile: Profile = {
     alt: "Portrait avatar of Kshitij Awaghad",
   },
   about: [
-    "I’m a full-stack developer in Pune, studying Electronics and Computer Engineering at Zeal College of Engineering and Research. I build web applications with React, Next.js, and the MERN stack.",
-    "I’ve built a campus grievance triage dashboard and a responsive footwear storefront. I care about tactile interfaces, reusable components, and code that’s easy to maintain.",
+    "I’m a full-stack developer, currently pursuing my Bachlor's Degree in Pune.",
+    "Enjoys building clean, fast and user-friendly web applications. I like working across the stack-from polished interfaces to the APIs and data behind them-and I care about writing code that is readable and maintainable.",
+    "Always learning about system design, backend architecture and better UI craft",
+    "Open to software engineering internships, open-source collaborations, and side projects. Reach out if you'd like to collaborate or chat about tech."
   ],
 };

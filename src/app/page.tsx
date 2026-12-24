@@ -5,12 +5,11 @@ import { StaggerItem } from "@/components/layout/stagger";
 import { awards } from "@/features/portfolio/data/awards";
 import { education } from "@/features/portfolio/data/education";
 import { experience } from "@/features/portfolio/data/experience";
-import { links, socialLinks } from "@/features/portfolio/data/links";
+import { socialLinks } from "@/features/portfolio/data/links";
 import { stack } from "@/features/portfolio/data/stack";
 import { About } from "@/features/portfolio/sections/about/about";
 import { Awards } from "@/features/portfolio/sections/awards/awards";
 import { Contact } from "@/features/portfolio/sections/contact/contact";
-import { Contributions } from "@/features/portfolio/sections/contributions/contributions";
 import { Education } from "@/features/portfolio/sections/education/education";
 import { Experience } from "@/features/portfolio/sections/experience/experience";
 import { Hero } from "@/features/portfolio/sections/hero/hero";
@@ -32,7 +31,6 @@ export default function Home() {
       <Divider />
       {/* Below the fold: fade in and rise 8px, once only */}
       <StaggerItem><About /></StaggerItem>
-      {links.githubUsername && <><Divider /><StaggerItem><Contributions /></StaggerItem></>}
       {stack.length > 0 && <><Divider /><StaggerItem><Stack /></StaggerItem></>}
       {experience.length > 0 && <><Divider /><StaggerItem><Experience /></StaggerItem></>}
       <Divider />

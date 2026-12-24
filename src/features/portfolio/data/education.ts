@@ -8,11 +8,15 @@ export type Education = {
 
 export const education: readonly Education[] = [
   {
-    degree: "B.E. in Electronics and Computer Engineering",
-    college: "Zeal College of Engineering and Research, Pune",
+    degree: "B.E. - Electronics and Computer Engineering",
+    college: "Pune University",
   },
   {
-    degree: "Web Development and Data Structures and Algorithms Courses",
-    college: "Apna College",
+    degree: "12th - Pratibha Niketan Junior College",
+    college: "State Board",
+  },
+  {
+    degree: "10th - Rishi Vidya Educational School",
+    college: "CBSE",
   },
 ];
