@@ -10,6 +10,7 @@ import { projects, type Project } from "@/features/portfolio/data/projects";
 import { formatRange } from "@/features/portfolio/lib/dates";
 
 import { ProjectLinks } from "./project-links";
+import { ProjectScreenshot } from "./project-screenshot";
 
 function ProjectRows({ items }: { items: readonly Project[] }) {
   return (
@@ -25,30 +26,28 @@ function ProjectRows({ items }: { items: readonly Project[] }) {
           >
             <p className="font-medium text-foreground">{project.hook}</p>
             <dl className="space-y-3">
-              <div><dt className="font-medium">Problem</dt><dd className="text-muted-foreground">{project.problem}</dd></div>
-              <div><dt className="font-medium">Architecture</dt><dd className="text-muted-foreground">{project.solution}</dd></div>
-              <div><dt className="font-medium">Contribution</dt><dd className="text-muted-foreground">{project.contribution}</dd></div>
+              <div>
+                <dt className="font-medium">Problem</dt>
+                <dd className="text-muted-foreground">{project.problem}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Key features</dt>
+                <dd>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
+                    {project.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium">How it works</dt>
+                <dd className="text-muted-foreground">{project.howItWorks}</dd>
+              </div>
             </dl>
             <Tags items={project.stack} />
             <ProjectLinks project={project} includeWriteup />
-            {project.screenshot && (
-              <figure className="overflow-hidden border border-border bg-background">
-                <div className="flex items-center gap-1.5 border-b border-border bg-muted/60 px-3 py-2" aria-hidden="true">
-                  <span className="size-2 rounded-full bg-border" />
-                  <span className="size-2 rounded-full bg-border" />
-                  <span className="size-2 rounded-full bg-border" />
-                  <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">
-                    {project.live ? project.live.replace(/^https?:\/\//, "") : `${project.slug}.app`}
-                  </span>
-                </div>
-                <Image
-                  {...project.screenshot}
-                  alt={project.screenshot.alt}
-                  sizes="(max-width: 768px) 90vw, 720px"
-                  className="h-auto w-full object-cover"
-                />
-              </figure>
-            )}
+            {project.screenshot && <ProjectScreenshot screenshot={project.screenshot} />}
           </CollapsibleRow>
         </HoverRow>
       ))}

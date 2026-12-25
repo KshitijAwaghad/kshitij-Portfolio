@@ -1,7 +1,13 @@
-## Filter-first storefront
+## Key features
 
-I built a responsive footwear storefront in React and Tailwind CSS designed around fast product discovery. Shoppers can narrow listings by category, size, and price range without full-page reloads.
+- Search and filter the catalogue, compare shoes, and select a size and colour.
+- Save favourites, manage a bag, or use Buy now. Try sample addresses and payment outcomes at checkout.
+- Follow a demo order through delivery, returns, or a size exchange. Switch to the staff view to manage demo inventory and orders.
 
-## Reusable UI primitives
+## How it works
 
-The catalog, filter sidebar, and slide-over cart are composed from small, state-isolated React components so new product attributes can be added without rewriting layout logic.
+React and React Router render the storefront and Staff view against `StoreContext` and a browser `IndexedDB` adapter (`india-on-foot`). Pure store modules calculate prices in integer paise, validate active SKU stock and coupons, and commit each checkout order snapshot, stock update, and bag change in a single transaction while syncing open tabs via `BroadcastChannel`.
+
+## Limitations
+
+Sai Shoes is a browser-based demo with simulated payments and delivery. Inventory, profiles, and order history are stored locally. Clearing browser storage removes that history.

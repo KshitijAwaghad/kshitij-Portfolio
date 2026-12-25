@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { Article } from "@/components/layout/article";
@@ -7,6 +6,7 @@ import { Tags } from "@/components/layout/tags";
 import { projects } from "@/features/portfolio/data/projects";
 import { formatRange } from "@/features/portfolio/lib/dates";
 import { ProjectLinks } from "@/features/portfolio/sections/projects/project-links";
+import { ProjectScreenshot } from "@/features/portfolio/sections/projects/project-screenshot";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,10 +34,17 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <Article title={project.name} meta={formatRange(project.dates)} back={{ href: "/#projects", label: "Projects" }}>
       <div className="space-y-5">
-        <Tags items={project.stack} />
         <ProjectLinks project={project} />
-        {project.screenshot && <Image {...project.screenshot} alt={project.screenshot.alt} sizes="(max-width: 768px) 90vw, 720px" className="h-auto w-full border border-border" />}
-        <div className="article-prose"><Content /></div>
+        {project.screenshot && <ProjectScreenshot screenshot={project.screenshot} />}
+        <div className="article-prose">
+          <h2>Problem</h2>
+          <p>{project.problem}</p>
+          <Content />
+        </div>
+        <section className="space-y-3" aria-labelledby="project-stack">
+          <h2 id="project-stack" className="text-[1.375rem] leading-tight font-semibold">Stack</h2>
+          <Tags items={project.stack} />
+        </section>
       </div>
     </Article>
   );

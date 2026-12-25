@@ -2,6 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { projects } from "@/features/portfolio/data/projects";
+
 import { PrintResumeButton } from "./print-button";
 
 export const metadata: Metadata = {
@@ -43,7 +45,7 @@ export default function ResumePage() {
         <section className="panel-padding space-y-2 py-5">
           <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">Professional Summary</h2>
           <p className="text-muted-foreground">
-            Detail-oriented and performance-driven Frontend &amp; MERN Stack Developer currently pursuing B.E. in Electronics and Computer Engineering with hands-on experience building scalable web applications using Next.js, React, and Tailwind CSS. Experienced in developing AI-simulated frontend systems, optimized UI architectures, and modern portfolio-grade applications. Passionate about building clean, maintainable, and production-ready applications.
+            Frontend and full-stack developer pursuing a B.E. in Electronics and Computer Engineering. Project work includes document question answering with citations, personal finance tracking, and a browser-based e-commerce demo.
           </p>
         </section>
 
@@ -82,30 +84,13 @@ export default function ResumePage() {
 
         <section className="panel-padding space-y-4 py-5">
           <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">Projects</h2>
-          <div>
-            <p className="font-medium">Personal Developer Portfolio (Next.js 14/16)</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>Built using Next.js App Router and Tailwind CSS.</li>
-              <li>Designed scalable project structure optimized for performance.</li>
-              <li>Implemented responsive layouts and reusable UI components.</li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-medium">Smart Campus Grievance Management System</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>Built a complete React (Vite) frontend application.</li>
-              <li>Implemented rule-based complaint prioritization logic in JavaScript.</li>
-              <li>Designed dashboard UI for campus grievance handling and status tracking.</li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-medium">Sai Shoes E-commerce Website</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>Developed modern e-commerce frontend with React and Tailwind CSS.</li>
-              <li>Implemented product listing, multi-facet filtering, and cart interactions.</li>
-              <li>Followed scalable folder structure and reusable components strategy.</li>
-            </ul>
-          </div>
+          {projects.map((project) => (
+            <div key={project.slug} className="space-y-1">
+              <h3 className="font-medium">{project.name}</h3>
+              <p className="text-muted-foreground">{project.hook}</p>
+              <p className="font-mono text-xs text-muted-foreground">{project.stack.join(" · ")}</p>
+            </div>
+          ))}
         </section>
 
         <section className="panel-padding space-y-2 py-5">
