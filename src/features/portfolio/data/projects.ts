@@ -1,4 +1,4 @@
-import type { DateRange, ImageAsset, MdxLoader } from "./types";
+import type { DateRange, ImageAsset } from "./types";
 
 type ProjectUrl = "" | `https://${string}`;
 
@@ -15,7 +15,6 @@ export type Project = {
   live: ProjectUrl;
   logo?: ImageAsset;
   screenshot?: ImageAsset & { caption: string };
-  writeup?: MdxLoader;
 };
 
 export const projects: readonly Project[] = [
@@ -31,7 +30,7 @@ export const projects: readonly Project[] = [
     ],
     howItWorks: "Extracts page text via unpdf, splits it into overlapping chunks embedded with Gemini (768d pgvector), ranks passages with hybrid cosine + Postgres full-text RRF search, and streams grounded answers via the Vercel AI SDK.",
     stack: ["Next.js", "TypeScript", "Supabase", "pgvector", "Gemini", "unpdf"],
-    repo: "", // TODO: add GitHub repo URL
+    repo: "https://github.com/KshitijAwaghad/AskDocx",
     live: "", // TODO: add live link URL
     screenshot: {
       src: "/projects/askdocx.webp",
@@ -40,7 +39,6 @@ export const projects: readonly Project[] = [
       alt: "AskDocx shows an example document beside an answer with an evidence citation.",
       caption: "The interactive citation demo in AskDocx.",
     },
-    writeup: () => import("./content/projects/askdocx.mdx"),
   },
   {
     slug: "expensewise",
@@ -54,8 +52,8 @@ export const projects: readonly Project[] = [
     ],
     howItWorks: "JWT-authenticated Next.js Route Handlers validate payloads with Zod and persist user-scoped Mongoose models in MongoDB, powering real-time budget pacing and month-over-month insights.",
     stack: ["Next.js", "TypeScript", "MongoDB", "Mongoose", "Tailwind CSS", "Recharts"],
-    repo: "", // TODO: add GitHub repo URL
-    live: "", // TODO: add live link URL
+    repo: "https://github.com/KshitijAwaghad/ExpenseWise",
+    live: "https://expensewise-rho.vercel.app",
     screenshot: {
       src: "/projects/expensewise.webp",
       width: 1280,
@@ -63,7 +61,6 @@ export const projects: readonly Project[] = [
       alt: "The ExpenseWise dashboard with balance, income, expenses, and savings summaries.",
       caption: "The ExpenseWise dashboard in a fresh local account.",
     },
-    writeup: () => import("./content/projects/expensewise.mdx"),
   },
   {
     slug: "sai-shoes",
@@ -77,8 +74,8 @@ export const projects: readonly Project[] = [
     ],
     howItWorks: "React and React Router run against an IndexedDB store where pure modules validate SKU stock and commit order snapshots, stock updates, and bag changes atomically across tabs via BroadcastChannel.",
     stack: ["React", "React Router", "JavaScript", "Vite", "IndexedDB"],
-    repo: "", // TODO: add GitHub repo URL
-    live: "", // TODO: add live link URL
+    repo: "https://github.com/KshitijAwaghad/Sai-Shoes",
+    live: "https://sai-shoes.vercel.app",
     screenshot: {
       src: "/projects/sai-shoes.webp",
       width: 1280,
@@ -86,6 +83,5 @@ export const projects: readonly Project[] = [
       alt: "The Sai Shoes demo shop shows footwear photos and controls for filtering the catalogue.",
       caption: "The Sai Shoes demo catalogue.",
     },
-    writeup: () => import("./content/projects/sai-shoes.mdx"),
   },
 ];

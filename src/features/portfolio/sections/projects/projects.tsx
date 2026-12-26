@@ -46,7 +46,7 @@ function ProjectRows({ items }: { items: readonly Project[] }) {
               </div>
             </dl>
             <Tags items={project.stack} />
-            <ProjectLinks project={project} includeWriteup />
+            <ProjectLinks project={project} />
             {project.screenshot && <ProjectScreenshot screenshot={project.screenshot} />}
           </CollapsibleRow>
         </HoverRow>
